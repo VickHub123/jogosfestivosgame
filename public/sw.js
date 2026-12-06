@@ -1,7 +1,7 @@
 // Ícones: cache-first (nunca mudam). Página, config e manifest: rede primeiro
 // (são arquivos de ~1 KB e revalidam com 304), com cache só como fallback offline.
 // Assim, trocar SITE_URL na Vercel e fazer redeploy vale na próxima abertura.
-const CACHE = "shell-v5";
+const CACHE = "shell-__BUILD__"; // o build.js troca o marcador pelo id do deploy
 const SHELL = ["/", "/config.js", "/manifest.json",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"];
 

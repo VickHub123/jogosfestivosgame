@@ -32,7 +32,13 @@
   document.getElementById("app").src = base + path + location.search + location.hash;
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
+    // Se um service worker novo assumir (após um deploy), recarrega uma vez para pegar a config atual.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !reloaded) { reloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.register("/sw.js").then(r => r.update()).catch(() => {});
   }
 </script>
 </body>
