@@ -1,8 +1,8 @@
 // Cache-first do "casco" do app: visitas repetidas não gastam banda da Vercel.
 // Para forçar atualização dos arquivos, mude a versão abaixo.
-const CACHE = "shell-v2";
-const SHELL = ["./", "index.html", "config.js", "manifest.json",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
+const CACHE = "shell-v3";
+const SHELL = ["/", "/index.html", "/config.js", "/manifest.json",
+  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,5 +19,10 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  // Qualquer subpágina (/algo) usa o mesmo index.html em cache.
+  if (req.mode === "navigate") {
+    e.respondWith(caches.match("/index.html").then(hit => hit || fetch(req)));
+    return;
+  }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
 });
