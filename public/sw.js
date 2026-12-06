@@ -1,6 +1,6 @@
 // Cache-first do "casco" do app: visitas repetidas não gastam banda da Vercel.
 // Para forçar atualização dos arquivos, mude a versão abaixo.
-const CACHE = "shell-v1";
+const CACHE = "shell-v2";
 const SHELL = ["./", "index.html", "config.js", "manifest.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 

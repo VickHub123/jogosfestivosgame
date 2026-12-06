@@ -25,7 +25,8 @@
 <script src="config.js"></script>
 <script>
   document.title = APP_NAME;
-  document.getElementById("app").src = SITE_URL;
+  // Força https: a Vercel serve em https e o navegador bloqueia iframe http (mixed content).
+  document.getElementById("app").src = SITE_URL.replace(/^http:\/\//i, "https://");
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
