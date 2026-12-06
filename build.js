@@ -20,4 +20,5 @@ m.name = APP_NAME;
 m.short_name = APP_NAME.slice(0, 12);
 fs.writeFileSync("dist/manifest.json", JSON.stringify(m, null, 2));
 
+console.log(process.env.SITE_URL ? "SITE_URL: definida" : "SITE_URL: NÃO DEFINIDA (usando https://example.com)");
 console.log("Build ok:", APP_NAME);

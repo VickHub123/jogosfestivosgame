@@ -29,7 +29,13 @@
   // Força https: a Vercel serve em https e o navegador bloqueia iframe http (mixed content).
   const base = SITE_URL.replace(/^http:\/\//i, "https://").replace(/\/+$/, "");
   const path = location.pathname === "/" ? "" : location.pathname;
-  document.getElementById("app").src = base + path + location.search + location.hash;
+  if (/^https:\/\/example\.com$/i.test(base)) {
+    // Placeholder: avisa em vez de abrir o example.com.
+    document.body.innerHTML = '<p style="color:#fff;font:16px/1.5 system-ui,sans-serif;padding:24px">' +
+      'SITE_URL não foi definida neste deploy.<br>Na Vercel: Settings → Environment Variables → SITE_URL (ambiente Production) e faça um novo deploy.</p>';
+  } else {
+    document.getElementById("app").src = base + path + location.search + location.hash;
+  }
 
   if ("serviceWorker" in navigator) {
     // Se um service worker novo assumir (após um deploy), recarrega uma vez para pegar a config atual.
