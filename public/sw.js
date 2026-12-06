@@ -1,6 +1,7 @@
-// Cache-first do "casco" do app: visitas repetidas não gastam banda da Vercel.
-// Para forçar atualização dos arquivos, mude a versão abaixo.
-const CACHE = "shell-v4";
+// Ícones: cache-first (nunca mudam). Página, config e manifest: rede primeiro
+// (são arquivos de ~1 KB e revalidam com 304), com cache só como fallback offline.
+// Assim, trocar SITE_URL na Vercel e fazer redeploy vale na próxima abertura.
+const CACHE = "shell-v5";
 const SHELL = ["/", "/config.js", "/manifest.json",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"];
 
@@ -18,14 +19,24 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  // Qualquer subpágina (/algo) usa o mesmo index.html em cache.
-  if (req.mode === "navigate") {
-    // Usa "/" (resposta sem redirecionamento): o navegador rejeita respostas redirecionadas em navegações.
-    e.respondWith(
-      caches.match("/").then(hit => (hit && !hit.redirected) ? hit : fetch(req))
-    );
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+
+  if (url.pathname.startsWith("/icons/")) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+
+  const isPage = req.mode === "navigate";
+  e.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res.ok && !res.redirected) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(isPage ? "/" : req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(isPage ? "/" : req))
+  );
 });
